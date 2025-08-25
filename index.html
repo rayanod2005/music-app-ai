@@ -1,0 +1,384 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>VibeTunes</title>
+<style>
+  /* Reset */
+  * {
+    box-sizing: border-box;
+    margin: 0; padding: 0;
+  }
+  body {
+    font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+    background: #121217;
+    color: #eee;
+    display: flex;
+    flex-direction: column;
+    min-height: 100vh;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+  header {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    padding: 1rem;
+    background: linear-gradient(90deg, #1a1a2e, #16213e);
+    gap: 1rem;
+    flex-wrap: wrap;
+  }
+  #app-name {
+    font-size: 1.8rem;
+    font-weight: 700;
+    color: #ff4d6d;
+    text-shadow: 0 0 10px #ff4d6daa;
+  }
+  #search-bar {
+    flex: 1 1 300px;
+    max-width: 400px;
+  }
+  #search-input {
+    width: 100%;
+    padding: 0.5rem 1rem;
+    border-radius: 30px;
+    border: none;
+    outline: none;
+    font-size: 1rem;
+    background: #1e1e2f;
+    color: #eee;
+    box-shadow: 0 0 8px #ff4d6d88;
+    transition: box-shadow 0.3s ease;
+  }
+  #search-input:focus {
+    box-shadow: 0 0 15px #ff4d6dcc;
+  }
+  main {
+    flex: 1;
+    padding: 1rem;
+    max-width: 900px;
+    margin: 0 auto;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  #player-section {
+    background: linear-gradient(145deg, #171725, #23233a);
+    border-radius: 20px;
+    padding: 1.5rem;
+    box-shadow: 0 0 20px #1f4068;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+  #current-cover {
+    width: 180px;
+    height: 180px;
+    border-radius: 20px;
+    box-shadow: 0 0 20px #ff4d6daa;
+    object-fit: cover;
+    margin-bottom: 1rem;
+    background: #222;
+  }
+  #song-info {
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+  #song-title {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #ff4d6d;
+    text-shadow: 0 0 10px #ff4d6daa;
+  }
+  #artist-name {
+    font-size: 1.1rem;
+    color: #aaa;
+    margin-top: 0.25rem;
+  }
+  #controls {
+    display: flex;
+    gap: 2rem;
+    margin-bottom: 1rem;
+  }
+  button.control-btn {
+    background: #1e1e2f;
+    border: none;
+    border-radius: 50%;
+    width: 50px;
+    height: 50px;
+    color: #ff4d6d;
+    font-size: 1.6rem;
+    cursor: pointer;
+    box-shadow: 0 0 12px #ff4d6d88;
+    transition: box-shadow 0.3s ease, transform 0.2s ease;
+  }
+  button.control-btn:hover {
+    box-shadow: 0 0 20px #ff4d6dcc;
+    transform: scale(1.1);
+  }
+  #progress-container {
+    width: 100%;
+    max-width: 400px;
+    height: 8px;
+    background: #2a2a44;
+    border-radius: 4px;
+    overflow: hidden;
+    cursor: pointer;
+    box-shadow: 0 0 6px #ff4d6d55 inset;
+  }
+  #progress {
+    height: 100%;
+    background: #ff4d6d;
+    width: 0%;
+    transition: width 0.1s linear;
+  }
+  #top-tracks-section {
+    margin-top: 1rem;
+  }
+  #top-tracks-title {
+    font-size: 1.4rem;
+    font-weight: 700;
+    color: #ff4d6d;
+    margin-bottom: 0.75rem;
+    text-shadow: 0 0 8px #ff4d6daa;
+  }
+  #top-tracks-container {
+    display: flex;
+    overflow-x: auto;
+    gap: 1rem;
+    padding-bottom: 0.5rem;
+  }
+  #top-tracks-container::-webkit-scrollbar {
+    height: 8px;
+  }
+  #top-tracks-container::-webkit-scrollbar-thumb {
+    background: #ff4d6daa;
+    border-radius: 4px;
+  }
+  .album-cover {
+    flex: 0 0 auto;
+    width: 140px;
+    height: 140px;
+    border-radius: 20px;
+    box-shadow: 0 0 15px #ff4d6daa;
+    object-fit: cover;
+    cursor: pointer;
+    transition: transform 0.3s ease;
+  }
+  .album-cover:hover {
+    transform: scale(1.1);
+  }
+  @media (max-width: 600px) {
+    #current-cover {
+      width: 140px;
+      height: 140px;
+    }
+    #top-tracks-container {
+      gap: 0.7rem;
+    }
+    .album-cover {
+      width: 110px;
+      height: 110px;
+    }
+  }
+</style>
+</head>
+<body>
+
+<header id="header">
+  <div id="app-name">VibeTunes</div>
+  <div id="search-bar">
+    <input type="text" id="search-input" placeholder="Search songs or artists..." />
+  </div>
+</header>
+
+<main>
+  <section id="player-section">
+    <img id="current-cover" src="" alt="Current song cover" />
+    <div id="song-info">
+      <div id="song-title">Loading...</div>
+      <div id="artist-name"></div>
+    </div>
+    <div id="controls">
+      <button id="btn-play" class="control-btn" title="Play/Pause">&#9658;</button>
+      <button id="btn-next" class="control-btn" title="Next">&#9654;&#9654;</button>
+    </div>
+    <div id="progress-container">
+      <div id="progress"></div>
+    </div>
+  </section>
+
+  <section id="top-tracks-section">
+    <div id="top-tracks-title">Top Tracks</div>
+    <div id="top-tracks-container">
+      <!-- Album covers loaded here -->
+    </div>
+  </section>
+</main>
+
+<script>
+  // Demo dataset of 5 tracks with preview URLs (CC or royalty-free clips)
+  const demoTracks = [
+    {
+      trackName: "Sunny Side Up",
+      artistName: "DJ Bright",
+      artworkUrl: "https://picsum.photos/id/237/400/400",
+      previewUrl: "https://file-examples.com/wp-content/uploads/2017/11/file_example_MP3_700KB.mp3"
+    },
+    {
+      trackName: "Night Lights",
+      artistName: "Synthwave",
+      artworkUrl: "https://picsum.photos/id/238/400/400",
+      previewUrl: "https://file-examples.com/wp-content/uploads/2017/11/file_example_MP3_1MG.mp3"
+    },
+    {
+      trackName: "Ocean Breeze",
+      artistName: "Chill Vibes",
+      artworkUrl: "https://picsum.photos/id/239/400/400",
+      previewUrl: "https://file-examples.com/wp-content/uploads/2017/11/file_example_MP3_2MG.mp3"
+    },
+    {
+      trackName: "Electric Pulse",
+      artistName: "Electro Beat",
+      artworkUrl: "https://picsum.photos/id/240/400/400",
+      previewUrl: "https://file-examples.com/wp-content/uploads/2017/11/file_example_MP3_5MG.mp3"
+    },
+    {
+      trackName: "Sunset Drive",
+      artistName: "Road Trip",
+      artworkUrl: "https://picsum.photos/id/241/400/400",
+      previewUrl: "https://file-examples.com/wp-content/uploads/2017/11/file_example_MP3_700KB.mp3"
+    }
+  ];
+
+  // Elements
+  const currentCover = document.getElementById("current-cover");
+  const songTitle = document.getElementById("song-title");
+  const artistName = document.getElementById("artist-name");
+  const btnPlay = document.getElementById("btn-play");
+  const btnNext = document.getElementById("btn-next");
+  const progressContainer = document.getElementById("progress-container");
+  const progressBar = document.getElementById("progress");
+  const topTracksContainer = document.getElementById("top-tracks-container");
+  const searchInput = document.getElementById("search-input");
+
+  let audio = new Audio();
+  let isPlaying = false;
+  let currentTrackIndex = 0;
+  let filteredTracks = demoTracks.slice();
+
+  // Load a track by index from filteredTracks
+  function loadTrack(index) {
+    if (!filteredTracks[index]) return;
+    const track = filteredTracks[index];
+    audio.src = track.previewUrl;
+    currentCover.src = track.artworkUrl;
+    songTitle.textContent = track.trackName;
+    artistName.textContent = track.artistName;
+    audio.load();
+  }
+
+  // Play/pause toggle
+  function togglePlayPause() {
+    if (!audio.src) return;
+    if (isPlaying) audio.pause();
+    else audio.play();
+  }
+
+  // Update play/pause button icon
+  function updatePlayPauseIcon() {
+    btnPlay.innerHTML = isPlaying ? '&#10073;&#10073;' : '&#9658;';
+  }
+
+  // Play next track in filteredTracks
+  function playNextTrack() {
+    currentTrackIndex = (currentTrackIndex + 1) % filteredTracks.length;
+    loadTrack(currentTrackIndex);
+    audio.play();
+  }
+
+  // Update progress bar width based on currentTime/duration
+  function updateProgress() {
+    if (!audio.duration) return;
+    const percent = (audio.currentTime / audio.duration) * 100;
+    progressBar.style.width = percent + "%";
+  }
+
+  // Seek audio on progress bar click
+  function setProgress(e) {
+    const width = this.clientWidth;
+    const clickX = e.offsetX;
+    const duration = audio.duration;
+    if (!duration) return;
+    audio.currentTime = (clickX / width) * duration;
+  }
+
+  // When user clicks on a track cover in top tracks
+  function handleTrackClick(index) {
+    currentTrackIndex = index;
+    loadTrack(index);
+    audio.play();
+  }
+
+  // Render the top tracks section from filteredTracks
+  function renderTopTracks() {
+    topTracksContainer.innerHTML = "";
+    filteredTracks.forEach((track, index) => {
+      const img = document.createElement("img");
+      img.src = track.artworkUrl;
+      img.alt = track.trackName + " cover";
+      img.classList.add("album-cover");
+      img.addEventListener("click", () => handleTrackClick(index));
+      topTracksContainer.appendChild(img);
+    });
+  }
+
+  // Filter tracks by search query and update UI
+  function searchTracks(query) {
+    if (!query) {
+      filteredTracks = demoTracks.slice();
+    } else {
+      const lower = query.toLowerCase();
+      filteredTracks = demoTracks.filter(t =>
+        t.trackName.toLowerCase().includes(lower) || t.artistName.toLowerCase().includes(lower)
+      );
+      if (filteredTracks.length === 0) {
+        alert("No results found!");
+        filteredTracks = demoTracks.slice();
+      }
+    }
+    currentTrackIndex = 0;
+    renderTopTracks();
+    loadTrack(currentTrackIndex);
+  }
+
+  // Event listeners
+  audio.addEventListener("play", () => {
+    isPlaying = true;
+    updatePlayPauseIcon();
+  });
+  audio.addEventListener("pause", () => {
+    isPlaying = false;
+    updatePlayPauseIcon();
+  });
+  audio.addEventListener("timeupdate", updateProgress);
+  audio.addEventListener("ended", playNextTrack);
+
+  btnPlay.addEventListener("click", togglePlayPause);
+  btnNext.addEventListener("click", playNextTrack);
+  progressContainer.addEventListener("click", setProgress);
+
+  searchInput.addEventListener("keypress", (e) => {
+    if (e.key === "Enter") {
+      searchTracks(searchInput.value.trim());
+    }
+  });
+
+  // Initialize app UI with all demo tracks loaded
+  renderTopTracks();
+  loadTrack(0);
+</script>
+
+</body>
+</html>
